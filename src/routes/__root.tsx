@@ -5,6 +5,7 @@ import { HeadContent, Outlet, Scripts, createRootRouteWithContext } from "@tanst
 import { Toaster } from "sonner";
 import { MotionProvider } from "@/components/motion/MotionProvider";
 import appCss from "@/styles.css?url";
+import { isBackendConfigured } from "@/integrations/supabase/client";
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
@@ -38,10 +39,21 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootComponent() {
+  return <RootDocument>{isBackendConfigured ? <Outlet /> : <SetupNotice />}</RootDocument>;
+}
+
+/** Aparece só quando faltam as variáveis do backend (ambiente local sem .env.local). */
+function SetupNotice() {
   return (
-    <RootDocument>
-      <Outlet />
-    </RootDocument>
+    <main className="mx-auto max-w-xl px-6 py-24">
+      <h1 className="text-2xl font-extrabold">Falta configurar o backend</h1>
+      <p className="mt-3 text-steel-300">
+        Crie o arquivo <code className="rounded bg-graphite-700 px-1.5 py-0.5">.env.local</code> na raiz do projeto com
+        <code className="rounded bg-graphite-700 px-1.5 py-0.5">VITE_SUPABASE_URL</code> e
+        <code className="rounded bg-graphite-700 px-1.5 py-0.5">VITE_SUPABASE_PUBLISHABLE_KEY</code> (veja .env.example e o README) e reinicie o
+        <code className="rounded bg-graphite-700 px-1.5 py-0.5">npm run dev</code>.
+      </p>
+    </main>
   );
 }
 

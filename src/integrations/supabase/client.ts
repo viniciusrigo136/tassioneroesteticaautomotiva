@@ -8,13 +8,12 @@ import type { Database } from "./types";
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined;
 
-if (!url || !key) {
-  throw new Error("Configure VITE_SUPABASE_URL e VITE_SUPABASE_PUBLISHABLE_KEY (veja .env.example).");
-}
+/** false quando o .env não foi configurado — a raiz mostra instruções em vez de um erro 500. */
+export const isBackendConfigured = Boolean(url && key);
 
 const isBrowser = typeof window !== "undefined";
 
-export const supabase = createClient<Database>(url, key, {
+export const supabase = createClient<Database>(url || "http://backend-nao-configurado.invalid", key || "chave-ausente", {
   auth: {
     // No servidor (SSR) não há sessão: páginas públicas leem só dados públicos.
     persistSession: isBrowser,
