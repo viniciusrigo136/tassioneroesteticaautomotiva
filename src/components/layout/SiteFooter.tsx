@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { MapPin, MessageCircle } from "lucide-react";
+import { CalendarCheck, MapPin, MessageCircle } from "lucide-react";
 import { Facebook, Instagram } from "@/components/brand/social";
 import { Logo } from "@/components/brand/Logo";
 import type { PublicBusinessInfo } from "@/domain/types";
@@ -27,7 +27,7 @@ export function hoursSummary(hours: PublicBusinessInfo["hours"]) {
 export function SiteFooter({ info }: { info: PublicBusinessInfo }) {
   const wa = waLink(info.whatsapp_phone, msgGeneralContact());
   return (
-    <footer className="relative mt-24 border-t border-white/5 bg-carbon-2">
+    <footer className="relative mt-24 border-t border-white/5 bg-carbon-2 pb-24 md:pb-0">
       <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-racing-500/60 to-transparent" aria-hidden />
       <div className="mx-auto grid max-w-7xl gap-12 px-4 py-14 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div className="space-y-4">
@@ -93,6 +93,25 @@ export function SiteFooter({ info }: { info: PublicBusinessInfo }) {
   );
 }
 
+/** Celular: barra fixa com as duas ações que importam. Computador: botão flutuante do WhatsApp. */
+export function MobileActionBar({ phone }: { phone: string }) {
+  const href = waLink(phone, msgGeneralContact());
+  return (
+    <div className="fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-carbon/90 px-3 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur-md md:hidden">
+      <div className="flex gap-2">
+        <Link to="/agendar" className="flex h-13 flex-1 items-center justify-center gap-2 rounded-control bg-racing-500 text-base font-bold text-white shadow-cta active:bg-racing-600">
+          <CalendarCheck className="size-5" aria-hidden /> Agendar serviço
+        </Link>
+        {href ? (
+          <a href={href} target="_blank" rel="noopener noreferrer" aria-label="Conversar no WhatsApp" className="grid h-13 w-14 place-items-center rounded-control bg-whatsapp text-white">
+            <MessageCircle className="size-6" aria-hidden />
+          </a>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
 export function WhatsAppFab({ phone }: { phone: string }) {
   const href = waLink(phone, msgGeneralContact());
   if (!href) return null;
@@ -102,7 +121,7 @@ export function WhatsAppFab({ phone }: { phone: string }) {
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Conversar no WhatsApp"
-      className="fixed right-4 bottom-4 z-30 grid size-14 place-items-center rounded-full bg-whatsapp text-white shadow-[0_12px_30px_-8px_rgb(37_211_102/0.7)] transition hover:scale-105 sm:right-6 sm:bottom-6"
+      className="fixed right-4 bottom-4 z-30 hidden size-14 place-items-center md:grid rounded-full bg-whatsapp text-white shadow-[0_12px_30px_-8px_rgb(37_211_102/0.7)] transition hover:scale-105 sm:right-6 sm:bottom-6"
     >
       <MessageCircle className="size-7" aria-hidden />
     </a>

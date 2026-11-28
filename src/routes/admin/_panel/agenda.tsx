@@ -95,7 +95,9 @@ function AgendaPage() {
         </>
       }
     >
-      <Card bodyClass="p-4 sm:p-5">
+      <MobileDay date={date} onPick={(d) => void navigate({ search: (s) => ({ ...s, data: d }) })} onNew={(d, h) => { setNewAt({ date: d, hour: h }); setNewOpen(true); }} />
+
+      <Card className="hidden lg:block" bodyClass="p-4 sm:p-5">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <button type="button" onClick={() => shift(-1)} aria-label="Anterior" className="grid size-9 place-items-center rounded-full ring-1 ring-white/10 hover:bg-white/5"><ChevronLeft className="size-4" /></button>
@@ -188,6 +190,79 @@ function MonthGrid({ month, start, appointments, onPick }: { month: string; star
         })}
       </div>
       <p className="mt-2 text-xs text-steel-500">Clique em um dia para ver os horários. <Link to="/admin/agendamentos" className="underline">Ver em lista</Link></p>
+    </div>
+  );
+}
+
+/** Celular: faixa de dias + lista do dia escolhido (sem grade larga). */
+function MobileDay({ date, onPick, onNew }: { date: string; onPick: (d: string) => void; onNew: (d: string, h: number) => void }) {
+  const today = todayLocal();
+  const start = date < today ? date : today;
+  const days = Array.from({ length: 21 }, (_, i) => addDaysLocal(start, i));
+  const q = useQuery(rangeQuery(dayStartIso(date), dayStartIso(addDaysLocal(date, 1))));
+  const items = (q.data?.appointments ?? []).filter((a) => a.status !== "rejected" && a.status !== "cancelled");
+  return (
+    <div className="space-y-4 lg:hidden">
+      <div className="-mx-3 overflow-x-auto px-3 pb-1">
+        <div className="flex gap-2">
+          {days.map((d) => (
+            <button
+              key={d}
+              type="button"
+              onClick={() => onPick(d)}
+              aria-pressed={d === date}
+              className={cn(
+                "flex w-14 shrink-0 flex-col items-center rounded-control py-2 ring-1 transition",
+                d === date ? "bg-racing-500 text-white ring-racing-500" : "bg-graphite-800 ring-white/10",
+                weekdayOf(d) === 0 && d !== date && "opacity-50",
+              )}
+            >
+              <span className="text-[11px] font-medium">{d === today ? "Hoje" : WEEKDAYS_SHORT[weekdayOf(d)]}</span>
+              <span className="text-lg font-extrabold">{Number(d.slice(8))}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+      <h2 className="font-bold">{capFirst(fmtDate(`${date}T12:00:00-03:00`, "EEEE, d 'de' MMMM"))}</h2>
+      {q.isPending ? (
+        <Skeleton className="h-40 rounded-panel" />
+      ) : q.isError ? (
+        <ErrorState error={q.error} onRetry={() => q.refetch()} />
+      ) : (
+        <>
+          {q.data.blocks.map((b) => (
+            <p key={b.id} className="rounded-control bg-white/[0.04] px-4 py-3 text-sm text-steel-400 ring-1 ring-white/10">
+              <Ban className="mr-1.5 inline size-4" aria-hidden /> {b.reason || "Bloqueado"} · {fmtTime(b.starts_at)}–{fmtTime(b.ends_at)}
+            </p>
+          ))}
+          {items.length === 0 ? (
+            <div className="rounded-panel border border-dashed border-graphite-600 px-4 py-8 text-center">
+              <p className="font-semibold">Dia livre</p>
+              <Button className="mt-3" variant="secondary" onClick={() => onNew(date, 8)}>
+                <Plus className="size-4" aria-hidden /> Marcar neste dia
+              </Button>
+            </div>
+          ) : (
+            <ul className="space-y-2">
+              {items.map((a) => (
+                <li key={a.id}>
+                  <Link to="/admin/agendamentos/$id" params={{ id: a.id }} className={cn("flex gap-3 rounded-panel border-l-4 bg-graphite-800 p-4 ring-1 ring-white/[0.06]", STATUS_TONE[a.status].block.split(" ").find((c) => c.startsWith("border-")))}>
+                    <span className="w-14 shrink-0">
+                      <span className="block text-lg font-extrabold tabular-nums">{fmtTime(a.starts_at)}</span>
+                      <span className="block text-xs text-steel-500">até {fmtTime(a.ends_at)}</span>
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-bold">{a.customer_name_snapshot}</span>
+                      <span className="block truncate text-sm text-steel-400">{a.appointment_items.map((i) => i.service_name_snapshot).join(" + ")}</span>
+                      <span className="mt-1 block text-xs font-semibold text-steel-300">{STATUS_LABEL[a.status]}</span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
+      )}
     </div>
   );
 }

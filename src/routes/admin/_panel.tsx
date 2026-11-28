@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
   Bell,
+  House,
   CalendarDays,
   Car,
   ChartColumn,
@@ -22,6 +23,7 @@ import { Logo } from "@/components/brand/Logo";
 import { requireOwner, signOut, useSession } from "@/features/admin/auth";
 import { adminKeys, pendingQuery } from "@/features/admin/api";
 import { supabase } from "@/integrations/supabase/client";
+import { cn } from "@/lib/cn";
 
 export const Route = createFileRoute("/admin/_panel")({
   // Painel roda só no navegador: a sessão fica no cliente e a RLS protege os dados.
@@ -32,7 +34,7 @@ export const Route = createFileRoute("/admin/_panel")({
 });
 
 const NAV = [
-  { to: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
+  { to: "/admin", label: "Início", icon: LayoutDashboard, exact: true },
   { to: "/admin/agenda", label: "Agenda", icon: CalendarDays },
   { to: "/admin/agendamentos", label: "Agendamentos", icon: ClipboardList },
   { to: "/admin/clientes", label: "Clientes", icon: Users },
@@ -42,6 +44,13 @@ const NAV = [
   { to: "/admin/relatorios", label: "Relatórios", icon: ChartColumn },
   { to: "/admin/galeria", label: "Galeria", icon: Images },
   { to: "/admin/configuracoes", label: "Configurações", icon: Settings },
+] as const;
+
+/** Atalhos da barra inferior no celular. "Mais" abre o restante. */
+const MOBILE_TABS = [
+  { to: "/admin", label: "Início", icon: House, search: undefined },
+  { to: "/admin/agenda", label: "Agenda", icon: CalendarDays, search: undefined },
+  { to: "/admin/agendamentos", label: "Pedidos", icon: ClipboardList, search: { status: "pending" as const } },
 ] as const;
 
 function useRealtimeAppointments() {
@@ -103,57 +112,33 @@ function PanelLayout() {
     </nav>
   );
 
+  const signOutAndLeave = async () => {
+    await signOut();
+    await navigate({ to: "/admin/login" });
+  };
+
   return (
     <div className="relative min-h-dvh bg-carbon">
       {/* brilho de fundo, como na referência */}
       <div aria-hidden className="pointer-events-none fixed -top-40 -right-40 size-[38rem] rounded-full bg-racing-500/[0.07] blur-3xl" />
-      <div aria-hidden className="pointer-events-none fixed -bottom-60 left-40 size-[30rem] rounded-full bg-white/[0.025] blur-3xl" />
 
-      <div className="relative mx-auto flex max-w-[1600px] gap-6 p-3 md:p-5">
-        {/* Sidebar desktop */}
+      <div className="relative mx-auto flex max-w-[1600px] gap-6 p-3 pb-28 md:p-5 lg:pb-5">
+        {/* Sidebar (computador) */}
         <aside className="sticky top-5 hidden h-[calc(100dvh-2.5rem)] w-60 shrink-0 flex-col rounded-panel bg-graphite-900/80 p-4 ring-1 ring-white/[0.06] backdrop-blur lg:flex">
           <Link to="/admin" className="mb-8 px-2 pt-2 text-[24px]">
             <Logo />
           </Link>
           {nav}
-          <button
-            type="button"
-            onClick={async () => {
-              await signOut();
-              await navigate({ to: "/admin/login" });
-            }}
-            className="mt-4 flex items-center gap-3 rounded-control px-3 py-2.5 text-sm text-steel-500 hover:text-pearl"
-          >
+          <button type="button" onClick={() => void signOutAndLeave()} className="mt-4 flex items-center gap-3 rounded-control px-3 py-2.5 text-sm text-steel-500 hover:text-pearl">
             <LogOut className="size-[18px]" aria-hidden /> Sair
           </button>
         </aside>
 
-        {/* Drawer mobile */}
-        {open ? (
-          <div className="fixed inset-0 z-50 lg:hidden">
-            <button type="button" aria-label="Fechar menu" className="absolute inset-0 bg-black/70" onClick={() => setOpen(false)} />
-            <aside className="absolute inset-y-0 left-0 flex w-72 flex-col bg-graphite-900 p-4">
-              <div className="mb-6 flex items-center justify-between px-2 pt-2">
-                <span className="text-[22px]">
-                  <Logo />
-                </span>
-                <button type="button" onClick={() => setOpen(false)} aria-label="Fechar menu" className="p-2 text-steel-400">
-                  <X className="size-5" />
-                </button>
-              </div>
-              {nav}
-              <button type="button" onClick={() => void signOut().then(() => navigate({ to: "/admin/login" }))} className="mt-4 flex items-center gap-3 px-3 py-2.5 text-sm text-steel-500">
-                <LogOut className="size-[18px]" aria-hidden /> Sair
-              </button>
-            </aside>
-          </div>
-        ) : null}
-
         <div className="min-w-0 flex-1">
           <header className="mb-5 flex items-center gap-3">
-            <button type="button" className="grid size-10 place-items-center rounded-full bg-graphite-800 ring-1 ring-white/10 lg:hidden" aria-label="Abrir menu" onClick={() => setOpen(true)}>
-              <Menu className="size-5" />
-            </button>
+            <Link to="/admin" className="text-[20px] lg:hidden" aria-label="Início do painel">
+              <Logo compact />
+            </Link>
             <div className="flex-1" />
             {canNotify ? (
               <button type="button" onClick={() => void Notification.requestPermission()} className="hidden text-xs font-medium text-steel-400 underline-offset-4 hover:text-pearl hover:underline sm:block">
@@ -163,19 +148,19 @@ function PanelLayout() {
             <Link
               to="/admin/agendamentos"
               search={{ status: "pending" }}
-              className="relative grid size-10 place-items-center rounded-full bg-graphite-800 ring-1 ring-white/10 hover:ring-white/25"
-              aria-label={`${pendingCount} solicitações pendentes`}
+              className="relative grid size-11 place-items-center rounded-full bg-graphite-800 ring-1 ring-white/10 hover:ring-white/25"
+              aria-label={`${pendingCount} pedidos aguardando resposta`}
             >
               <Bell className="size-[18px]" aria-hidden />
               {pendingCount > 0 ? (
                 <span className="absolute -top-1 -right-1 grid min-w-5 place-items-center rounded-full bg-racing-500 px-1 text-[11px] font-bold text-white">{pendingCount}</span>
               ) : null}
             </Link>
-            <div className="flex items-center gap-3 rounded-full bg-graphite-800 py-1 pr-4 pl-1 ring-1 ring-white/10">
+            <div className="hidden items-center gap-3 rounded-full bg-graphite-800 py-1 pr-4 pl-1 ring-1 ring-white/10 sm:flex">
               <span className="grid size-8 place-items-center rounded-full bg-racing-500 text-sm font-bold text-white" aria-hidden>
                 {(session?.user.email ?? "T").slice(0, 1).toUpperCase()}
               </span>
-              <span className="hidden text-left leading-tight sm:block">
+              <span className="text-left leading-tight">
                 <span className="block max-w-40 truncate text-sm font-semibold">{session?.user.email ?? "Proprietário"}</span>
                 <span className="block text-xs text-steel-500">Proprietário</span>
               </span>
@@ -184,6 +169,65 @@ function PanelLayout() {
           <Outlet />
         </div>
       </div>
+
+      {/* Barra inferior (celular): o essencial a um toque */}
+      <nav aria-label="Atalhos do painel" className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-graphite-900/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden">
+        <ul className="grid grid-cols-4">
+          {MOBILE_TABS.map((t) => (
+            <li key={t.label}>
+              <Link
+                to={t.to}
+                search={t.search}
+                activeOptions={{ exact: t.to === "/admin", includeSearch: false }}
+                className="relative flex flex-col items-center gap-1 py-2.5 text-[11px] font-semibold text-steel-400 data-[status=active]:text-pearl"
+              >
+                {({ isActive }) => (
+                  <>
+                    <t.icon className={cn("size-6", isActive && "text-racing-400")} strokeWidth={1.8} aria-hidden />
+                    {t.label}
+                    {t.label === "Pedidos" && pendingCount > 0 ? (
+                      <span className="absolute top-1.5 left-1/2 ml-2 grid min-w-5 place-items-center rounded-full bg-racing-500 px-1 text-[11px] font-bold text-white">{pendingCount}</span>
+                    ) : null}
+                  </>
+                )}
+              </Link>
+            </li>
+          ))}
+          <li>
+            <button type="button" onClick={() => setOpen(true)} className="flex w-full flex-col items-center gap-1 py-2.5 text-[11px] font-semibold text-steel-400">
+              <Menu className="size-6" strokeWidth={1.8} aria-hidden />
+              Mais
+            </button>
+          </li>
+        </ul>
+      </nav>
+
+      {/* "Mais": demais telas, em folha que sobe de baixo */}
+      {open ? (
+        <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Mais opções">
+          <button type="button" aria-label="Fechar" className="absolute inset-0 bg-black/70" onClick={() => setOpen(false)} />
+          <div className="absolute inset-x-0 bottom-0 rounded-t-[1.5rem] bg-graphite-900 p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] ring-1 ring-white/10">
+            <div className="mb-3 flex items-center justify-between px-2">
+              <p className="font-bold">Mais opções</p>
+              <button type="button" onClick={() => setOpen(false)} aria-label="Fechar" className="grid size-10 place-items-center text-steel-400">
+                <X className="size-5" />
+              </button>
+            </div>
+            <div className="grid grid-cols-3 gap-2">
+              {NAV.filter((n) => !MOBILE_TABS.some((t) => t.to === n.to)).map((item) => (
+                <Link key={item.to} to={item.to} className="flex flex-col items-center gap-2 rounded-control bg-graphite-800 px-2 py-4 text-center text-xs font-semibold text-steel-200 ring-1 ring-white/[0.06]">
+                  <item.icon className="size-6 text-racing-400" strokeWidth={1.8} aria-hidden />
+                  {item.label}
+                </Link>
+              ))}
+              <button type="button" onClick={() => void signOutAndLeave()} className="flex flex-col items-center gap-2 rounded-control bg-graphite-800 px-2 py-4 text-xs font-semibold text-steel-400 ring-1 ring-white/[0.06]">
+                <LogOut className="size-6" strokeWidth={1.8} aria-hidden />
+                Sair
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

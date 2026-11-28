@@ -64,7 +64,26 @@ function AppointmentsPage() {
         ) : list.data.length === 0 ? (
           <EmptyState title="Nenhum agendamento encontrado">Ajuste o filtro ou a busca.</EmptyState>
         ) : (
-          <div className="overflow-x-auto">
+          <>
+          <ul className="space-y-2 lg:hidden">
+            {list.data.map((a) => (
+              <li key={a.id}>
+                <Link to="/admin/agendamentos/$id" params={{ id: a.id }} className="block rounded-panel bg-graphite-900 p-4 ring-1 ring-white/[0.06] active:bg-white/5">
+                  <div className="flex items-start justify-between gap-3">
+                    <p className="font-bold">{a.customer_name_snapshot}</p>
+                    <StatusChip status={a.status} />
+                  </div>
+                  <p className="mt-1 text-sm font-semibold">{fmtDateTime(a.starts_at)}</p>
+                  <p className="truncate text-sm text-steel-400">{a.appointment_items.map((i) => i.service_name_snapshot).join(" + ")}</p>
+                  <p className="mt-1 text-xs text-steel-500">
+                    {fmtMoney(a.final_total ?? a.reference_total)} · {BOOKING_METHOD_LABEL[a.payment_method]} · {PAYMENT_STATUS_LABEL[a.payment_status]}
+                    {a.status === "pending" ? ` · pedido ${fmtSince(a.created_at)}` : ""}
+                  </p>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <div className="hidden overflow-x-auto lg:block">
             <table className="w-full min-w-[820px] text-sm">
               <thead>
                 <tr className="border-b border-white/5 text-left text-xs text-steel-500">
@@ -107,6 +126,7 @@ function AppointmentsPage() {
               </tbody>
             </table>
           </div>
+          </>
         )}
       </Card>
     </AdminPage>

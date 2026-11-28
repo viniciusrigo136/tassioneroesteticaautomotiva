@@ -1,6 +1,6 @@
 import { Outlet, createFileRoute, useRouterState } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { SiteFooter, WhatsAppFab } from "@/components/layout/SiteFooter";
+import { MobileActionBar, SiteFooter, WhatsAppFab } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { businessInfoQuery } from "@/features/catalog/queries";
 
@@ -21,7 +21,12 @@ function SiteLayout() {
         <Outlet />
       </main>
       <SiteFooter info={info} />
-      {showFab ? <WhatsAppFab phone={info.whatsapp_phone} /> : null}
+      {showFab ? (
+        <>
+          <WhatsAppFab phone={info.whatsapp_phone} />
+          <MobileActionBar phone={info.whatsapp_phone} />
+        </>
+      ) : null}
     </>
   );
 }
