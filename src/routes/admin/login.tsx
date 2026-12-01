@@ -23,6 +23,25 @@ const schema = z.object({
   password: z.string().min(6, "Informe a senha."),
 });
 
+/** Mensagem que ajuda a resolver: credencial errada, e-mail não confirmado ou servidor fora do ar. */
+function loginErrorMessage(e: unknown): string {
+  const msg = e && typeof e === "object" && "message" in e ? String((e as { message: unknown }).message) : "";
+  const code = e && typeof e === "object" && "code" in e ? String((e as { code: unknown }).code) : "";
+  if (code === "email_not_confirmed" || /email not confirmed/i.test(msg)) {
+    return "Este e-mail ainda não foi confirmado. No Supabase, em Authentication > Users, confirme o usuário (ou crie de novo marcando Auto Confirm User).";
+  }
+  if (code === "invalid_credentials" || /invalid login credentials/i.test(msg)) {
+    return "E-mail ou senha incorretos. Confira também se o usuário foi criado no mesmo projeto do Supabase que o site usa.";
+  }
+  if (/fetch|network|Failed to fetch|NetworkError/i.test(msg)) {
+    return "Sem conexão com o servidor. Confira a internet e o endereço do Supabase (VITE_SUPABASE_URL).";
+  }
+  if (/api key|apikey|Invalid API key|JWT/i.test(msg)) {
+    return "Chave do Supabase inválida. Confira a VITE_SUPABASE_PUBLISHABLE_KEY.";
+  }
+  return `Não foi possível entrar (${msg || "erro desconhecido"}).`;
+}
+
 function LoginPage() {
   const { redirect: to, negado } = Route.useSearch();
   const navigate = useNavigate();
@@ -40,8 +59,8 @@ function LoginPage() {
         return;
       }
       await navigate({ to: to && to.startsWith("/admin") ? to : "/admin" });
-    } catch {
-      setError("E-mail ou senha incorretos.");
+    } catch (e) {
+      setError(loginErrorMessage(e));
     }
   });
 
