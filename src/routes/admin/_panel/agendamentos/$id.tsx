@@ -18,6 +18,8 @@ import { fmtPhone } from "@/lib/phone";
 import { cn } from "@/lib/cn";
 import { AdminPage, Card } from "@/features/admin/components/AdminPage";
 import { StatusActions } from "@/features/admin/components/StatusActions";
+import { PhotoManager, TrackingLinkCard } from "@/features/admin/components/tracking";
+import { trackingLink } from "@/features/tracking/api";
 import { adminKeys, appointmentQuery, ownerOps, settingsQuery, type AppointmentDetail } from "@/features/admin/api";
 
 export const Route = createFileRoute("/admin/_panel/agendamentos/$id")({ component: AppointmentPage });
@@ -46,6 +48,7 @@ function AppointmentPage() {
     paymentMethod: a.payment_method,
     pix: s ? { key: s.pix_key, holderName: s.pix_holder_name } : null,
     code: a.public_code,
+    trackingUrl: trackingLink(a.tracking_token),
   });
   const wa = waLink(a.customer_phone_snapshot, waMsg);
 
@@ -64,7 +67,7 @@ function AppointmentPage() {
       }
     >
       <div className="grid gap-5 xl:grid-cols-[1.4fr_1fr]">
-        <div className="space-y-5">
+        <div className="min-w-0 space-y-5">
           <Card>
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
@@ -78,13 +81,21 @@ function AppointmentPage() {
               <RescheduleButton appt={a} />
             </div>
             <div className="mt-5 flex flex-wrap gap-2 border-t border-white/5 pt-5">
-              <StatusActions id={a.id} status={a.status} size="md" />
+              <StatusActions id={a.id} status={a.status} size="md" appt={a} />
             </div>
             {a.status === "pending" ? (
               <Notice tone="warn" className="mt-4">
                 Este pedido bloqueia o horário até você confirmar ou recusar. Ele não expira sozinho.
               </Notice>
             ) : null}
+          </Card>
+
+          <Card title="Fotos do serviço">
+            <PhotoManager a={a} />
+          </Card>
+
+          <Card title="Link para o cliente acompanhar">
+            <TrackingLinkCard a={a} />
           </Card>
 
           <Card title="WhatsApp">
@@ -115,7 +126,7 @@ function AppointmentPage() {
           <NotesCard appt={a} />
         </div>
 
-        <div className="space-y-5">
+        <div className="min-w-0 space-y-5">
           <Card title="Cliente e veículo">
             <dl className="space-y-2.5 text-sm">
               <Row k="Nome" v={a.customers ? <Link to="/admin/clientes/$id" params={{ id: a.customers.id }} className="font-semibold underline-offset-4 hover:underline">{a.customers.name}</Link> : a.customer_name_snapshot} />

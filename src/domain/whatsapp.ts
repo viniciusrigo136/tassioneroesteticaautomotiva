@@ -38,6 +38,8 @@ export type ConfirmationMessageInput = {
   paymentMethod: "pix" | "cash";
   pix?: { key: string; holderName: string } | null;
   code: string;
+  /** Link da página de acompanhamento (opcional). */
+  trackingUrl?: string;
 };
 
 /** Mensagem de confirmação enviada pelo proprietário (SPEC §7.4). */
@@ -65,6 +67,37 @@ export function msgOwnerConfirmation(i: ConfirmationMessageInput): string {
   } else {
     lines.push("*Pagamento:* dinheiro, na entrega do veículo.");
   }
+  if (i.trackingUrl) lines.push("", `Acompanhe o serviço por aqui: ${i.trackingUrl}`);
   lines.push("", `Código: ${i.code}`, "Qualquer imprevisto, é só avisar por aqui. Até lá!");
   return lines.join("\n");
+}
+
+export type StatusMessageInput = {
+  status: "in_progress" | "completed" | "cancelled" | "rejected" | "photos";
+  customerName: string;
+  vehicle: string;
+  trackingUrl: string;
+  amountDue?: number | null;
+};
+
+/** Aviso ao cliente quando o status muda (o dono revisa e envia; nada é enviado sozinho). */
+export function msgStatusUpdate(i: StatusMessageInput): string {
+  const first = i.customerName.split(" ")[0] ?? i.customerName;
+  const car = i.vehicle.split(" · ").at(-1) ?? i.vehicle;
+  switch (i.status) {
+    case "in_progress":
+      return `Olá, ${first}! Começamos o serviço no seu ${car} agora 🚗✨\nVocê pode acompanhar por aqui, com fotos: ${i.trackingUrl}`;
+    case "completed":
+      return [
+        `Olá, ${first}! Seu ${car} está pronto ✅ Já pode vir buscar.`,
+        i.amountDue ? `Valor a pagar: ${fmtMoney(i.amountDue)}` : "",
+        `Veja as fotos do resultado: ${i.trackingUrl}`,
+      ].filter(Boolean).join("\n");
+    case "photos":
+      return `Olá, ${first}! Enviamos fotos novas do seu ${car}. Veja aqui: ${i.trackingUrl}`;
+    case "rejected":
+      return `Olá, ${first}! Aqui é da Tassionero. Infelizmente não conseguimos atender no horário solicitado. Podemos combinar outro dia?`;
+    case "cancelled":
+      return `Olá, ${first}! Aqui é da Tassionero. Seu agendamento foi cancelado. Se quiser remarcar, é só responder por aqui.`;
+  }
 }

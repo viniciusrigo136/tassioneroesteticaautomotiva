@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { z } from "zod";
 import { m } from "motion/react";
-import { Banknote, Check, Copy, Hourglass, MessageCircle, QrCode } from "lucide-react";
+import { Banknote, Check, Copy, Hourglass, MessageCircle, QrCode, Radar } from "lucide-react";
 import { Button, ButtonLink, ExternalButton } from "@/components/ui/Button";
 import { EmptyState, ErrorState, Notice, Skeleton } from "@/components/ui/feedback";
 import { StatusChip } from "@/components/ui/StatusChip";
@@ -81,6 +81,16 @@ function ConfirmationPage() {
             </h1>
           </div>
         </div>
+
+        {a.tracking_token ? (
+          <Link
+            to="/acompanhar/$token"
+            params={{ token: a.tracking_token }}
+            className="mt-5 flex h-12 items-center justify-center gap-2 rounded-control bg-pearl font-bold text-carbon"
+          >
+            <Radar className="size-5" aria-hidden /> Acompanhar meu pedido
+          </Link>
+        ) : null}
 
         <Notice tone="warn" className="mt-6">
           Seu horário está reservado, mas <strong className="text-pearl">o agendamento só está confirmado depois do nosso retorno pelo WhatsApp</strong>.
@@ -160,7 +170,7 @@ function ConfirmationPage() {
             </Link>
           </div>
         </div>
-        <p className="mt-4 text-xs text-steel-500">Guarde o código {a.public_code}. Esta página pode ser aberta de novo pelo mesmo link.</p>
+        <p className="mt-4 text-xs text-steel-500">Guarde o código {a.public_code}. No link "Acompanhar meu pedido" você vê o status e as fotos do serviço.</p>
       </m.div>
     </Shell>
   );

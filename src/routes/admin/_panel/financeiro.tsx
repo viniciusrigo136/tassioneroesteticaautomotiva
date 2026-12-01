@@ -95,7 +95,25 @@ function FinancePage() {
         {list.isPending ? <Skeleton className="m-5 h-72" /> : list.isError ? <ErrorState className="m-5" error={list.error} onRetry={() => list.refetch()} /> : rows.length === 0 ? (
           <div className="p-5"><EmptyState title="Nenhum lançamento no período">Registre pagamentos nos agendamentos ou adicione despesas.</EmptyState></div>
         ) : (
-          <div className="overflow-x-auto">
+          <>
+          <ul className="divide-y divide-white/5 md:hidden">
+            {rows.map((t) => (
+              <li key={t.id} className="flex items-start justify-between gap-3 p-4">
+                <span className="min-w-0">
+                  <span className="block truncate font-semibold">{t.description}</span>
+                  <span className="block text-xs text-steel-500">
+                    {t.paid_at ? fmtDate(t.paid_at) : t.due_date ? `vence ${fmtDate(`${t.due_date}T12:00:00-03:00`)}` : "—"} · {t.payment_method ? MONEY_METHOD_LABEL[t.payment_method] : TYPE_LABEL[t.type]} · {STATUS_LABEL[t.status]}
+                  </span>
+                  <span className="mt-1 flex gap-3">
+                    {t.status === "pending" ? <button type="button" className="text-xs font-semibold text-ok" onClick={() => markPaid.mutate(t)}>Marcar pago</button> : null}
+                    {!t.appointment_id ? <button type="button" className="text-xs font-semibold text-steel-300" onClick={() => setEditing(t)}>Editar</button> : null}
+                  </span>
+                </span>
+                <span className={cn("shrink-0 font-bold tabular-nums", t.type === "income" ? "text-pearl" : "text-danger")}>{t.type === "income" ? "" : "−"}{fmtMoney(t.amount)}</span>
+              </li>
+            ))}
+          </ul>
+          <div className="hidden overflow-x-auto md:block">
             <table className="w-full min-w-[820px] text-sm">
               <thead><tr className="border-b border-white/5 text-left text-xs text-steel-500"><th className="px-5 py-3 font-medium">Data</th><th className="font-medium">Descrição</th><th className="font-medium">Categoria</th><th className="font-medium">Forma</th><th className="font-medium">Status</th><th className="text-right font-medium">Valor</th><th className="px-5" /></tr></thead>
               <tbody>
@@ -124,6 +142,7 @@ function FinancePage() {
               </tbody>
             </table>
           </div>
+          </>
         )}
       </Card>
       <p className="text-xs text-steel-500">Pagamentos de agendamentos não são editados aqui: use o agendamento (registro de pagamento ou estorno explícito).</p>

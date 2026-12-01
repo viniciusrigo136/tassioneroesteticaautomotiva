@@ -25,7 +25,23 @@ function CustomersPage() {
         {list.isPending ? <Skeleton className="h-72" /> : list.isError ? <ErrorState error={list.error} onRetry={() => list.refetch()} /> : list.data.length === 0 ? (
           <EmptyState title={deferred ? "Nenhum cliente encontrado" : "Nenhum cliente ainda"} icon={<Users className="size-5" />}>Clientes são cadastrados automaticamente quando fazem um pedido pelo site.</EmptyState>
         ) : (
-          <div className="overflow-x-auto">
+          <>
+          <ul className="space-y-2 md:hidden">
+            {list.data.map((c) => (
+              <li key={c.id}>
+                <Link to="/admin/clientes/$id" params={{ id: c.id }} className="flex items-center justify-between gap-3 rounded-panel bg-graphite-900 p-4 ring-1 ring-white/[0.06] active:bg-white/5">
+                  <span className="min-w-0">
+                    <span className="block truncate font-bold">{c.name}</span>
+                    <span className="block text-sm text-steel-400">{fmtPhone(c.phone)}</span>
+                  </span>
+                  <span className="shrink-0 text-right text-xs text-steel-500">
+                    {c.appointments.length} agend.<br />{c.vehicles.length} veíc.
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <div className="hidden overflow-x-auto md:block">
             <table className="w-full min-w-[560px] text-sm">
               <thead><tr className="border-b border-white/5 text-left text-xs text-steel-500"><th className="py-2 font-medium">Nome</th><th className="font-medium">Telefone</th><th className="font-medium">Veículos</th><th className="font-medium">Agendamentos</th><th className="font-medium">Desde</th></tr></thead>
               <tbody>
@@ -41,6 +57,7 @@ function CustomersPage() {
               </tbody>
             </table>
           </div>
+          </>
         )}
       </Card>
     </AdminPage>

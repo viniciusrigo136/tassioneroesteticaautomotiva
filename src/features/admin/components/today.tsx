@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Banknote, Check, ChevronRight, CreditCard, MessageCircle, Play, QrCode, X } from "lucide-react";
+import { Banknote, Camera, Check, ChevronRight, CreditCard, MessageCircle, Play, QrCode, X } from "lucide-react";
 import { Button, ExternalButton } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
 import { Input } from "@/components/ui/fields";
@@ -14,6 +14,8 @@ import { capFirst, fmtDateLong, fmtDuration, fmtSince, fmtTime } from "@/lib/dat
 import { fmtMoney, parseMoney } from "@/lib/money";
 import { cn } from "@/lib/cn";
 import { adminKeys, ownerOps, type AppointmentRow } from "../api";
+import { trackingLink } from "@/features/tracking/api";
+import { NotifyBanner, PhotoSheet } from "./tracking";
 
 const minutes = (a: AppointmentRow) => Math.round((new Date(a.ends_at).getTime() - new Date(a.starts_at).getTime()) / 60000);
 const target = (a: AppointmentRow) => (a.final_total ?? a.reference_total) === null ? null : Number(a.final_total ?? a.reference_total);
@@ -30,6 +32,7 @@ function confirmationMessage(a: AppointmentRow, settings?: BusinessSettings) {
     paymentMethod: a.payment_method,
     pix: settings ? { key: settings.pix_key, holderName: settings.pix_holder_name } : null,
     code: a.public_code,
+    trackingUrl: trackingLink(a.tracking_token),
   });
 }
 
@@ -140,9 +143,14 @@ export function PendingCard({ a, settings, staleHours, now, done = null, onDone 
 export function TodayRow({ a }: { a: AppointmentRow }) {
   const qc = useQueryClient();
   const [payOpen, setPayOpen] = useState(false);
+  const [photosOpen, setPhotosOpen] = useState(false);
+  const [notify, setNotify] = useState<"in_progress" | "completed" | null>(null);
   const step = useMutation({
     mutationFn: (to: "in_progress" | "completed") => ownerOps.setStatus(a.id, to, ""),
-    onSuccess: () => void qc.invalidateQueries({ queryKey: adminKeys.all }),
+    onSuccess: (_d, to) => {
+      setNotify(to);
+      void qc.invalidateQueries({ queryKey: adminKeys.all });
+    },
     onError: (e) => toast.error(errorMessage(e)),
   });
   const value = target(a);
@@ -172,8 +180,19 @@ export function TodayRow({ a }: { a: AppointmentRow }) {
           <div className="mt-2"><StatusChip status={a.status} /></div>
         </Link>
       </div>
-      {action ? <div className="mt-3">{action}</div> : null}
+      {notify ? (
+        <div className="mt-3">
+          <NotifyBanner a={a} status={notify} onDone={() => setNotify(null)} />
+        </div>
+      ) : null}
+      <div className="mt-3 grid grid-cols-[1fr_auto] gap-2">
+        {action ?? <span />}
+        <Button variant="secondary" className="h-11" onClick={() => setPhotosOpen(true)} aria-label="Fotos do serviço">
+          <Camera className="size-5" aria-hidden /> <span className="hidden sm:inline">Fotos</span>
+        </Button>
+      </div>
       {a.status === "completed" && a.payment_status === "paid" ? <p className="mt-2 text-xs font-semibold text-ok">Pago ✓</p> : null}
+      {photosOpen ? <PhotoSheet a={a} onClose={() => setPhotosOpen(false)} /> : null}
       {payOpen ? <QuickPayDialog a={a} suggested={due} onClose={() => setPayOpen(false)} /> : null}
     </li>
   );

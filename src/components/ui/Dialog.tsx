@@ -38,26 +38,28 @@ export function Dialog({ open, onClose, title, description, children, footer, si
       }}
       className={cn(
         "m-auto w-[calc(100%-2rem)] rounded-panel bg-graphite-800 p-0 text-pearl shadow-panel backdrop:bg-black/70 backdrop:backdrop-blur-sm",
+        // Celular: folha que sobe de baixo, largura total, fácil de alcançar com o polegar.
+        "max-sm:mt-auto max-sm:mb-0 max-sm:w-full max-sm:max-w-full max-sm:rounded-b-none max-sm:pb-[env(safe-area-inset-bottom)]",
         size === "sm" && "max-w-md",
         size === "md" && "max-w-xl",
         size === "lg" && "max-w-3xl",
       )}
     >
       {open ? (
-        <div className="flex max-h-[85dvh] flex-col">
-          <header className="flex items-start justify-between gap-4 border-b border-graphite-700 px-6 py-4">
+        <div className="flex max-h-[85dvh] flex-col max-sm:max-h-[92dvh]">
+          <header className="flex items-start justify-between gap-4 border-b border-graphite-700 px-6 py-4 max-sm:px-4">
             <div>
               <h2 id={titleId} className="text-lg font-bold">
                 {title}
               </h2>
               {description ? <div className="mt-1 text-sm text-steel-400">{description}</div> : null}
             </div>
-            <button type="button" onClick={onClose} className="rounded-md p-1 text-steel-400 hover:text-pearl" aria-label="Fechar">
+            <button type="button" onClick={onClose} className="-m-2 grid size-11 place-items-center rounded-md text-steel-400 hover:text-pearl" aria-label="Fechar">
               <X className="size-5" />
             </button>
           </header>
-          <div className="overflow-y-auto px-6 py-5">{children}</div>
-          {footer ? <footer className="flex flex-wrap justify-end gap-2 border-t border-graphite-700 px-6 py-4">{footer}</footer> : null}
+          <div className="overflow-y-auto px-6 py-5 max-sm:px-4">{children}</div>
+          {footer ? <footer className="flex flex-wrap justify-end gap-2 border-t border-graphite-700 px-6 py-4 max-sm:px-4 max-sm:[&>*]:h-12 max-sm:[&>*]:flex-1">{footer}</footer> : null}
         </div>
       ) : null}
     </dialog>

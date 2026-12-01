@@ -69,16 +69,36 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"appointments": {
+                },"appointment_photos": {
                   Row: {
-                    "amount_paid": number,"created_at": string,"customer_id": string,"customer_name_snapshot": string,"customer_notes": string,"customer_phone_snapshot": string,"ends_at": string,"final_total": number | null,"id": string,"internal_notes": string,"payment_method": Database["public"]['Enums']["booking_payment_method"],"payment_status": Database["public"]['Enums']["payment_status"],"public_code": string,"reference_total": number | null,"source": Database["public"]['Enums']["appointment_source"],"starts_at": string,"status": Database["public"]['Enums']["appointment_status"],"status_changed_at": string,"updated_at": string,"vehicle_id": string,"vehicle_snapshot": string
+                    "appointment_id": string,"caption": string,"created_at": string,"created_by": string | null,"id": string,"stage": Database["public"]['Enums']["photo_stage"],"storage_path": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount_paid"?: number,"created_at"?: string,"customer_id": string,"customer_name_snapshot": string,"customer_notes"?: string,"customer_phone_snapshot": string,"ends_at": string,"final_total"?: number | null,"id"?: string,"internal_notes"?: string,"payment_method": Database["public"]['Enums']["booking_payment_method"],"payment_status"?: Database["public"]['Enums']["payment_status"],"public_code": string,"reference_total"?: number | null,"source"?: Database["public"]['Enums']["appointment_source"],"starts_at": string,"status"?: Database["public"]['Enums']["appointment_status"],"status_changed_at"?: string,"updated_at"?: string,"vehicle_id": string,"vehicle_snapshot": string
+                    "appointment_id": string,"caption"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"stage"?: Database["public"]['Enums']["photo_stage"],"storage_path": string
                   }
                   Update: {
-                    "amount_paid"?: number,"created_at"?: string,"customer_id"?: string,"customer_name_snapshot"?: string,"customer_notes"?: string,"customer_phone_snapshot"?: string,"ends_at"?: string,"final_total"?: number | null,"id"?: string,"internal_notes"?: string,"payment_method"?: Database["public"]['Enums']["booking_payment_method"],"payment_status"?: Database["public"]['Enums']["payment_status"],"public_code"?: string,"reference_total"?: number | null,"source"?: Database["public"]['Enums']["appointment_source"],"starts_at"?: string,"status"?: Database["public"]['Enums']["appointment_status"],"status_changed_at"?: string,"updated_at"?: string,"vehicle_id"?: string,"vehicle_snapshot"?: string
+                    "appointment_id"?: string,"caption"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"stage"?: Database["public"]['Enums']["photo_stage"],"storage_path"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "appointment_photos_appointment_id_fkey"
+      columns: ["appointment_id"]
+isOneToOne: false
+      referencedRelation: "appointments"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"appointments": {
+                  Row: {
+                    "amount_paid": number,"created_at": string,"customer_id": string,"customer_name_snapshot": string,"customer_notes": string,"customer_phone_snapshot": string,"ends_at": string,"final_total": number | null,"id": string,"internal_notes": string,"payment_method": Database["public"]['Enums']["booking_payment_method"],"payment_status": Database["public"]['Enums']["payment_status"],"public_code": string,"reference_total": number | null,"source": Database["public"]['Enums']["appointment_source"],"starts_at": string,"status": Database["public"]['Enums']["appointment_status"],"status_changed_at": string,"tracking_token": string,"updated_at": string,"vehicle_id": string,"vehicle_snapshot": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_paid"?: number,"created_at"?: string,"customer_id": string,"customer_name_snapshot": string,"customer_notes"?: string,"customer_phone_snapshot": string,"ends_at": string,"final_total"?: number | null,"id"?: string,"internal_notes"?: string,"payment_method": Database["public"]['Enums']["booking_payment_method"],"payment_status"?: Database["public"]['Enums']["payment_status"],"public_code": string,"reference_total"?: number | null,"source"?: Database["public"]['Enums']["appointment_source"],"starts_at": string,"status"?: Database["public"]['Enums']["appointment_status"],"status_changed_at"?: string,"tracking_token"?: string,"updated_at"?: string,"vehicle_id": string,"vehicle_snapshot": string
+                  }
+                  Update: {
+                    "amount_paid"?: number,"created_at"?: string,"customer_id"?: string,"customer_name_snapshot"?: string,"customer_notes"?: string,"customer_phone_snapshot"?: string,"ends_at"?: string,"final_total"?: number | null,"id"?: string,"internal_notes"?: string,"payment_method"?: Database["public"]['Enums']["booking_payment_method"],"payment_status"?: Database["public"]['Enums']["payment_status"],"public_code"?: string,"reference_total"?: number | null,"source"?: Database["public"]['Enums']["appointment_source"],"starts_at"?: string,"status"?: Database["public"]['Enums']["appointment_status"],"status_changed_at"?: string,"tracking_token"?: string,"updated_at"?: string,"vehicle_id"?: string,"vehicle_snapshot"?: string
                   }
                   Relationships: [
                     {
@@ -331,6 +351,7 @@ isOneToOne: false
 "starts_at": string,
 "status": Database["public"]['Enums']["appointment_status"],
 "status_changed_at": string,
+"tracking_token": string,
 "updated_at": string,
 "vehicle_id": string,
 "vehicle_snapshot": string
@@ -411,6 +432,9 @@ isOneToOne: false
 "get_public_business_info":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"get_service_tracking":
+{ Args: { "p_token": string }; Returns: Json
+                           },
 "is_owner":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
@@ -445,6 +469,7 @@ isOneToOne: false
 "starts_at": string,
 "status": Database["public"]['Enums']["appointment_status"],
 "status_changed_at": string,
+"tracking_token": string,
 "updated_at": string,
 "vehicle_id": string,
 "vehicle_snapshot": string
@@ -542,6 +567,7 @@ isOneToOne: false
 "starts_at": string,
 "status": Database["public"]['Enums']["appointment_status"],
 "status_changed_at": string,
+"tracking_token": string,
 "updated_at": string,
 "vehicle_id": string,
 "vehicle_snapshot": string
@@ -572,6 +598,7 @@ isOneToOne: false
 "starts_at": string,
 "status": Database["public"]['Enums']["appointment_status"],
 "status_changed_at": string,
+"tracking_token": string,
 "updated_at": string,
 "vehicle_id": string,
 "vehicle_snapshot": string
@@ -602,6 +629,7 @@ isOneToOne: false
 "starts_at": string,
 "status": Database["public"]['Enums']["appointment_status"],
 "status_changed_at": string,
+"tracking_token": string,
 "updated_at": string,
 "vehicle_id": string,
 "vehicle_snapshot": string
@@ -617,7 +645,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "app_role": "owner","appointment_source": "site"|"admin","appointment_status": "pending"|"confirmed"|"in_progress"|"completed"|"rejected"|"cancelled","booking_mode": "online"|"whatsapp","booking_payment_method": "pix"|"cash","history_kind": "created"|"status"|"reschedule"|"price"|"payment"|"note","money_method": "pix"|"cash"|"card"|"other","payment_status": "unpaid"|"partially_paid"|"paid"|"refunded","pix_key_type": "cpf"|"cnpj"|"email"|"phone"|"random","pricing_mode": "fixed"|"vehicle_category"|"quote"|"mixed","transaction_status": "pending"|"paid"|"cancelled","transaction_type": "income"|"expense"|"refund"
+            "app_role": "owner","appointment_source": "site"|"admin","appointment_status": "pending"|"confirmed"|"in_progress"|"completed"|"rejected"|"cancelled","booking_mode": "online"|"whatsapp","booking_payment_method": "pix"|"cash","history_kind": "created"|"status"|"reschedule"|"price"|"payment"|"note","money_method": "pix"|"cash"|"card"|"other","payment_status": "unpaid"|"partially_paid"|"paid"|"refunded","photo_stage": "before"|"during"|"after","pix_key_type": "cpf"|"cnpj"|"email"|"phone"|"random","pricing_mode": "fixed"|"vehicle_category"|"quote"|"mixed","transaction_status": "pending"|"paid"|"cancelled","transaction_type": "income"|"expense"|"refund"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -737,7 +765,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "app_role": ["owner"],"appointment_source": ["site", "admin"],"appointment_status": ["pending", "confirmed", "in_progress", "completed", "rejected", "cancelled"],"booking_mode": ["online", "whatsapp"],"booking_payment_method": ["pix", "cash"],"history_kind": ["created", "status", "reschedule", "price", "payment", "note"],"money_method": ["pix", "cash", "card", "other"],"payment_status": ["unpaid", "partially_paid", "paid", "refunded"],"pix_key_type": ["cpf", "cnpj", "email", "phone", "random"],"pricing_mode": ["fixed", "vehicle_category", "quote", "mixed"],"transaction_status": ["pending", "paid", "cancelled"],"transaction_type": ["income", "expense", "refund"]
+            "app_role": ["owner"],"appointment_source": ["site", "admin"],"appointment_status": ["pending", "confirmed", "in_progress", "completed", "rejected", "cancelled"],"booking_mode": ["online", "whatsapp"],"booking_payment_method": ["pix", "cash"],"history_kind": ["created", "status", "reschedule", "price", "payment", "note"],"money_method": ["pix", "cash", "card", "other"],"payment_status": ["unpaid", "partially_paid", "paid", "refunded"],"photo_stage": ["before", "during", "after"],"pix_key_type": ["cpf", "cnpj", "email", "phone", "random"],"pricing_mode": ["fixed", "vehicle_category", "quote", "mixed"],"transaction_status": ["pending", "paid", "cancelled"],"transaction_type": ["income", "expense", "refund"]
           }
         }
 } as const

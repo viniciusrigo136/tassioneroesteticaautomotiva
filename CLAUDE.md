@@ -123,6 +123,12 @@ Para cada etapa:
 - Preços iniciais: referência de mercado (pesquisa nov/2026), marcados `is_demo` até revisão do proprietário. Categoria "Outros" sempre sob avaliação.
 - Imagens: geradas por IA (via Lovable) só no hero, capas de serviço e ambientes. Galeria de trabalhos só com fotos reais (ou marcadas "ilustrativa").
 
+## Decisões aprovadas (01/12/2026)
+- Acompanhamento do serviço: cada agendamento tem `tracking_token` (128 bits) e uma página pública `/acompanhar/<token>` com etapas, fotos, valor e situação do pagamento. Atualiza sozinha (a cada ~20 s). Não mostra telefone nem sobrenome.
+- Fotos do serviço: tabela `appointment_photos` + bucket público `service-photos` com nomes aleatórios e sem listagem para visitantes. As fotos são reduzidas no celular antes do envio (até 1600 px, JPEG).
+- Aviso ao cliente: ao mudar o status (confirmar, iniciar, concluir, cancelar, recusar) e ao enviar fotos, o painel mostra o botão "Avisar cliente" com a mensagem pronta e o link. O envio continua manual (um toque no WhatsApp). Envio 100% automático exigiria a API oficial do WhatsApp Business (paga), fora do escopo.
+- O site é usado quase sempre no celular: toda tela nova precisa funcionar em 360 px sem rolagem lateral; janelas viram folha inferior; campos com 16 px.
+
 ## Onde ficam as regras críticas
 - Agenda, preço, duração, antiabuso e permissões: `supabase/migrations/*.sql` (funções `get_available_slots`, `create_public_appointment`, `owner_*`). O frontend nunca recalcula essas regras.
 - Erros de negócio saem do banco como códigos (`slot_unavailable`, …) e são traduzidos em `src/domain/errors.ts`.

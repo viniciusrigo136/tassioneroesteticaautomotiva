@@ -62,6 +62,7 @@ export type ServiceQuote = {
 /** Retorno de get_public_appointment(). */
 export type PublicAppointment = {
   public_code: string;
+  tracking_token: string;
   status: AppointmentStatus;
   starts_at: string;
   ends_at: string;
@@ -101,4 +102,28 @@ export type FinanceReport = {
   income_manual: number;
   expenses_by_category: { category: string; amount: number }[];
   by_method: { method: string; amount: number }[];
+};
+
+export type PhotoStage = Enums["photo_stage"];
+export type AppointmentPhoto = Tables<"appointment_photos">;
+
+/** Retorno de get_service_tracking(). */
+export type ServiceTracking = {
+  public_code: string;
+  status: AppointmentStatus;
+  starts_at: string;
+  ends_at: string;
+  customer_first_name: string;
+  vehicle: string;
+  services: string[];
+  amount: number | null;
+  is_final_amount: boolean;
+  amount_paid: number;
+  payment_status: PaymentStatus;
+  payment_method: BookingPaymentMethod;
+  timeline: { status: AppointmentStatus; at: string }[];
+  photos: { path: string; stage: PhotoStage; caption: string; at: string }[];
+  updated_at: string;
+  whatsapp_phone: string;
+  business_name: string;
 };

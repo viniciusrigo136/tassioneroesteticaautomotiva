@@ -28,7 +28,19 @@ function VehiclesPage() {
         {list.isPending ? <Skeleton className="h-72" /> : list.isError ? <ErrorState error={list.error} onRetry={() => list.refetch()} /> : list.data.length === 0 ? (
           <EmptyState title="Nenhum veículo encontrado" icon={<Car className="size-5" />} />
         ) : (
-          <div className="overflow-x-auto">
+          <>
+          <ul className="space-y-2 md:hidden">
+            {list.data.map((v) => (
+              <li key={v.id}>
+                <button type="button" onClick={() => setEdit(v)} className="w-full rounded-panel bg-graphite-900 p-4 text-left ring-1 ring-white/[0.06] active:bg-white/5">
+                  <span className="block font-bold">{[v.make, v.model].filter(Boolean).join(" ")}</span>
+                  <span className="block text-sm text-steel-400">{[v.vehicle_categories?.name, v.year, v.color].filter(Boolean).join(" · ")}</span>
+                  {v.customers ? <span className="mt-1 block text-xs text-steel-500">{v.customers.name} · {fmtPhone(v.customers.phone)}</span> : null}
+                </button>
+              </li>
+            ))}
+          </ul>
+          <div className="hidden overflow-x-auto md:block">
             <table className="w-full min-w-[640px] text-sm">
               <thead><tr className="border-b border-white/5 text-left text-xs text-steel-500"><th className="py-2 font-medium">Veículo</th><th className="font-medium">Categoria</th><th className="font-medium">Ano / cor</th><th className="font-medium">Cliente</th><th /></tr></thead>
               <tbody>
@@ -44,6 +56,7 @@ function VehiclesPage() {
               </tbody>
             </table>
           </div>
+          </>
         )}
       </Card>
       <VehicleDialog value={edit} onClose={() => setEdit(null)} onSaved={() => void qc.invalidateQueries({ queryKey: adminKeys.all })} />

@@ -55,6 +55,14 @@ tests/db/                 testes de banco (Vitest + pg)
 scripts/                  verificação de segredos no bundle
 ```
 
+## Banco de produção (Supabase)
+
+Migrações novas vão para o projeto com:
+
+```bash
+npx supabase db push --linked
+```
+
 ## Pendências com o proprietário
 
 - WhatsApp comercial, chave Pix, endereço e link do mapa (Configurações do painel).

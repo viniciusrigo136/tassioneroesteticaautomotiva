@@ -118,7 +118,7 @@
     box-shadow: var(--shadow-panel);
   }
   .field {
-    @apply w-full rounded-control bg-graphite-900 px-3.5 py-2.5 text-sm text-pearl placeholder:text-steel-500
+    @apply w-full rounded-control bg-graphite-900 px-3.5 py-3 text-base text-pearl sm:py-2.5 sm:text-sm placeholder:text-steel-500
       ring-1 ring-graphite-600 transition focus:outline-none focus:ring-2 focus:ring-racing-500 disabled:opacity-50;
   }
   .label {
