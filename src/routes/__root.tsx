@@ -39,21 +39,24 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootComponent() {
-  return <RootDocument>{isBackendConfigured ? <Outlet /> : <SetupNotice />}</RootDocument>;
+  return (
+    <RootDocument>
+      {isBackendConfigured ? null : <PreviewBanner />}
+      <Outlet />
+    </RootDocument>
+  );
 }
 
-/** Aparece só quando faltam as variáveis do backend (ambiente local sem .env.local). */
-function SetupNotice() {
+/** Modo prévia: sem .env.local o site abre com dados de exemplo e avisa no topo. */
+function PreviewBanner() {
   return (
-    <main className="mx-auto max-w-xl px-6 py-24">
-      <h1 className="text-2xl font-extrabold">Falta configurar o backend</h1>
-      <p className="mt-3 text-steel-300">
-        Crie o arquivo <code className="rounded bg-graphite-700 px-1.5 py-0.5">.env.local</code> na raiz do projeto com
-        <code className="rounded bg-graphite-700 px-1.5 py-0.5">VITE_SUPABASE_URL</code> e
-        <code className="rounded bg-graphite-700 px-1.5 py-0.5">VITE_SUPABASE_PUBLISHABLE_KEY</code> (veja .env.example e o README) e reinicie o
-        <code className="rounded bg-graphite-700 px-1.5 py-0.5">npm run dev</code>.
-      </p>
-    </main>
+    <div
+      role="status"
+      title="Sem banco de dados conectado: dados de exemplo; envio de pedidos e painel desativados."
+      className="pointer-events-none fixed bottom-[5.75rem] left-1/2 z-50 -translate-x-1/2 rounded-full bg-warn px-3 py-1 text-[11px] font-bold whitespace-nowrap text-carbon shadow-lg md:bottom-4"
+    >
+      Prévia · dados de exemplo
+    </div>
   );
 }
 

@@ -1,5 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
+import { isBackendConfigured, supabase } from "@/integrations/supabase/client";
+import { demoQuote, demoSlots } from "@/features/catalog/demo";
 import type { BookingPaymentMethod, PublicAppointment, ServiceQuote } from "@/domain/types";
 
 export const bookingKeys = {
@@ -13,6 +14,7 @@ export function quoteQuery(serviceIds: string[], categoryId: string) {
     queryKey: bookingKeys.quote(serviceIds, categoryId),
     enabled: serviceIds.length > 0 && !!categoryId,
     queryFn: async (): Promise<ServiceQuote> => {
+      if (!isBackendConfigured) return demoQuote(serviceIds, categoryId);
       const { data, error } = await supabase.rpc("quote_services", { p_service_ids: serviceIds, p_vehicle_category_id: categoryId });
       if (error) throw error;
       return data as unknown as ServiceQuote;
@@ -27,6 +29,7 @@ export function slotsQuery(date: string, serviceIds: string[], categoryId: strin
     // A lista pode envelhecer: o servidor revalida na criação de qualquer forma.
     staleTime: 15_000,
     queryFn: async () => {
+      if (!isBackendConfigured) return demoSlots(date, serviceIds);
       const { data, error } = await supabase.rpc("get_available_slots", {
         p_date: date,
         p_service_ids: serviceIds,
@@ -42,6 +45,7 @@ export function publicAppointmentQuery(code: string) {
   return queryOptions({
     queryKey: bookingKeys.appointment(code),
     queryFn: async (): Promise<PublicAppointment | null> => {
+      if (!isBackendConfigured) return null;
       const { data, error } = await supabase.rpc("get_public_appointment", { p_code: code });
       if (error) throw error;
       return (data as unknown as PublicAppointment | null) ?? null;
@@ -62,6 +66,7 @@ export type CreateBookingInput = {
 };
 
 export async function createBooking(input: CreateBookingInput): Promise<string> {
+  if (!isBackendConfigured) throw new Error("demo_mode");
   const { data, error } = await supabase.rpc("create_public_appointment", { p: input });
   if (error) throw error;
   return (data as { public_code: string }).public_code;

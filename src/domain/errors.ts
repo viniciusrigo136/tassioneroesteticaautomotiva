@@ -1,5 +1,6 @@
 /** Códigos de erro levantados pelas funções do banco -> mensagens para pessoas. */
 const MESSAGES: Record<string, string> = {
+  demo_mode: "Esta é uma prévia sem banco de dados: o envio de pedidos fica desativado. Conecte o backend para agendar de verdade.",
   slot_unavailable: "Esse horário acabou de ser reservado ou não está mais disponível. Escolha outro horário.",
   too_many_pending: "Você já tem solicitações aguardando confirmação. Fale com a gente pelo WhatsApp para agendar mais.",
   rate_limited: "Muitas solicitações em pouco tempo. Tente novamente mais tarde ou chame no WhatsApp.",

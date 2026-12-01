@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/feedback";
 import { Field, Input } from "@/components/ui/fields";
 import { signIn } from "@/features/admin/auth";
-import { supabase } from "@/integrations/supabase/client";
+import { isBackendConfigured, supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/admin/login")({
   ssr: false,
@@ -58,6 +58,7 @@ function LoginPage() {
             <Lock className="size-4 text-racing-400" aria-hidden />
             <h1 className="font-bold">Área do proprietário</h1>
           </div>
+          {!isBackendConfigured ? <Notice tone="warn">Prévia sem banco de dados: o painel precisa do backend conectado para entrar.</Notice> : null}
           {error ? <Notice tone="warn">{error}</Notice> : null}
           <Field label="E-mail" htmlFor="email" error={form.formState.errors.email?.message}>
             <Input id="email" type="email" autoComplete="username" {...form.register("email")} />
@@ -65,7 +66,7 @@ function LoginPage() {
           <Field label="Senha" htmlFor="password" error={form.formState.errors.password?.message}>
             <Input id="password" type="password" autoComplete="current-password" {...form.register("password")} />
           </Field>
-          <Button type="submit" className="w-full" loading={form.formState.isSubmitting}>
+          <Button type="submit" className="w-full" disabled={!isBackendConfigured} loading={form.formState.isSubmitting}>
             Entrar
           </Button>
         </form>
