@@ -1,3 +1,4 @@
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { m, useReducedMotion, type Transition } from "motion/react";
 import { ArrowRight, CalendarCheck, Clock, MessageCircle } from "lucide-react";
@@ -25,7 +26,7 @@ export function Hero({ info, featured, categories }: { info: PublicBusinessInfo;
     <section aria-labelledby="hero-title" className="relative isolate overflow-hidden bg-carbon">
       <GarageScene />
 
-      <div className="relative mx-auto flex min-h-[100svh] max-w-7xl flex-col px-4 pt-28 sm:px-6 md:pt-28">
+      <div className="relative mx-auto flex max-w-7xl flex-col px-4 pt-24 sm:min-h-[100svh] sm:px-6 md:pt-28">
         {/* Coluna lateral esquerda: redes (desktop) */}
         {info.instagram_url ? (
           <div className="absolute top-1/2 left-6 hidden -translate-y-1/2 flex-col items-center gap-5 lg:flex">
@@ -47,11 +48,11 @@ export function Hero({ info, featured, categories }: { info: PublicBusinessInfo;
             <span className="hidden text-racing-400 sm:inline">ESTÉTICA AUTOMOTIVA EM </span>{info.city.toUpperCase()}
           </m.p>
           <h1 id="hero-title" className="text-hero font-black italic">
-            <m.span className="block text-pearl sm:whitespace-nowrap" initial={{ opacity: 0, y: 28 }} animate={{ opacity: 1, y: 0 }} transition={t(0.25)}>
+            <m.span className="block whitespace-nowrap text-pearl" initial={{ opacity: 0, y: 28 }} animate={{ opacity: 1, y: 0 }} transition={t(0.25)}>
               CUIDADO EM
             </m.span>
             <m.span
-              className="block bg-[linear-gradient(180deg,#ffffff_0%,#c3c8cf_45%,#6b7280_100%)] bg-clip-text pr-[0.08em] pb-[0.06em] text-transparent sm:whitespace-nowrap"
+              className="block bg-[linear-gradient(180deg,#ffffff_0%,#c3c8cf_45%,#6b7280_100%)] bg-clip-text pr-[0.08em] pb-[0.06em] whitespace-nowrap text-transparent"
               initial={{ opacity: 0, y: 28 }}
               animate={{ opacity: 1, y: 0 }}
               transition={t(0.38)}
@@ -63,7 +64,7 @@ export function Hero({ info, featured, categories }: { info: PublicBusinessInfo;
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={t(0.6, 0.8)}
-            className="mx-auto mt-5 max-w-xl text-base leading-relaxed font-light text-steel-300 sm:text-lg"
+            className="mx-auto mt-5 hidden max-w-xl text-base leading-relaxed font-light text-steel-300 sm:block sm:text-lg"
           >
             Lavagem, higienização, polimento e proteção de pintura. Veja os valores de referência e reserve seu horário online.
           </m.p>
@@ -71,7 +72,7 @@ export function Hero({ info, featured, categories }: { info: PublicBusinessInfo;
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={t(0.7, 0.7)}
-            className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row"
+            className="mt-7 hidden items-center justify-center gap-3 sm:flex"
           >
             <ButtonLink to="/agendar" size="lg" className="w-full sm:w-auto">
               <CalendarCheck className="size-5" aria-hidden /> Agendar serviço
@@ -83,7 +84,7 @@ export function Hero({ info, featured, categories }: { info: PublicBusinessInfo;
         </div>
 
         {/* Carro: foto (quando houver) ou silhueta desenhada em luz */}
-        <div className="relative z-0 mx-auto mt-4 w-full max-w-5xl flex-1 sm:-mt-2">
+        <div className="relative z-0 mx-auto mt-2 w-full max-w-5xl flex-1 sm:-mt-2">
           {media.heroImage ? (
             <img
               src={media.heroImage}
@@ -92,7 +93,7 @@ export function Hero({ info, featured, categories }: { info: PublicBusinessInfo;
               fetchPriority="high"
             />
           ) : (
-            <CarLight reduce={!!reduce} />
+            <HeroCar reduce={!!reduce} />
           )}
         </div>
 
@@ -129,7 +130,7 @@ export function Hero({ info, featured, categories }: { info: PublicBusinessInfo;
             transition={t(1.1, 0.8)}
             className="relative z-10 -mx-4 mt-6 mb-0 overflow-x-auto px-4 pb-6 sm:mx-0 sm:px-0"
           >
-            <ul className="grid min-w-[44rem] grid-cols-4 overflow-hidden rounded-t-panel border border-b-0 border-white/10 bg-graphite-900/80 backdrop-blur-md md:min-w-0">
+            <ul className="grid min-w-[52rem] grid-cols-4 overflow-hidden rounded-t-panel border border-b-0 border-white/10 bg-graphite-900/80 backdrop-blur-md md:min-w-0">
               {featured.slice(0, 4).map((s) => {
                 const price = priceDisplay(s, categories);
                 return (
@@ -168,8 +169,8 @@ function GarageScene() {
       <div className="absolute inset-x-0 top-0 h-[68%] bg-[repeating-linear-gradient(90deg,transparent_0,transparent_119px,rgb(255_255_255/0.025)_119px,rgb(255_255_255/0.025)_120px)]" />
 
       {/* tubos do teto em diagonal */}
-      <span className="light-tube absolute top-[8%] left-[-4%] h-[3px] w-[30%] sm:top-[13%] origin-left rotate-[14deg] opacity-0 animate-[tube-on_1.4s_0.1s_forwards]" />
-      <span className="light-tube absolute top-[8%] right-[-4%] h-[3px] w-[30%] sm:top-[13%] origin-right -rotate-[14deg] opacity-0 animate-[tube-on_1.4s_0.25s_forwards]" />
+      <span className="light-tube absolute top-[12%] left-[-4%] h-[3px] w-[22%] sm:top-[13%] sm:w-[30%] origin-left rotate-[14deg] opacity-0 animate-[tube-on_1.4s_0.1s_forwards]" />
+      <span className="light-tube absolute top-[12%] right-[-4%] h-[3px] w-[22%] sm:top-[13%] sm:w-[30%] origin-right -rotate-[14deg] opacity-0 animate-[tube-on_1.4s_0.25s_forwards]" />
 
       {/* tubos verticais na parede esquerda */}
       <div className="absolute top-[30%] left-[6%] hidden h-[34%] gap-[2.2vw] md:flex">
@@ -324,5 +325,57 @@ function CarLight({ reduce }: { reduce: boolean }) {
         <circle cx="1092" cy="214" r="10" fill="#fff" opacity="0.5" filter="url(#glow)" />
       </m.g>
     </svg>
+  );
+}
+
+const Car3D = lazy(() => import("./Car3D"));
+
+/** Decide se vale carregar o 3D: WebGL disponível e sem modo de economia de dados. */
+function canUse3D() {
+  if (typeof window === "undefined") return false;
+  const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+  if (conn?.saveData || conn?.effectiveType === "2g" || conn?.effectiveType === "slow-2g") return false;
+  try {
+    const c = document.createElement("canvas");
+    return !!(c.getContext("webgl2") || c.getContext("webgl"));
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Silhueta em luz aparece na hora; o carro 3D carrega depois que a página está pronta
+ * e entra por cima com um fade. Se o 3D falhar ou não for suportado, fica a silhueta.
+ */
+function HeroCar({ reduce }: { reduce: boolean }) {
+  const [want3D, setWant3D] = useState(false);
+  const [ready, setReady] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    if (!canUse3D()) return;
+    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void };
+    if (w.requestIdleCallback) {
+      const id = w.requestIdleCallback(() => setWant3D(true), { timeout: 1500 });
+      return () => w.cancelIdleCallback?.(id);
+    }
+    const t = window.setTimeout(() => setWant3D(true), 600);
+    return () => window.clearTimeout(t);
+  }, []);
+
+  const show3D = want3D && !failed;
+  return (
+    <div className="relative mx-auto aspect-[16/11] w-full max-w-5xl sm:aspect-[2/1] lg:aspect-[21/9]">
+      <div className={`absolute inset-x-0 bottom-[8%] transition-opacity duration-700 ${ready && show3D ? "opacity-0" : "opacity-100"}`}>
+        <CarLight reduce={reduce} />
+      </div>
+      {show3D ? (
+        <div className={`absolute inset-0 transition-opacity duration-1000 ${ready ? "opacity-100" : "opacity-0"}`}>
+          <Suspense fallback={null}>
+            <Car3D reduceMotion={reduce} onReady={() => setReady(true)} onError={() => setFailed(true)} />
+          </Suspense>
+        </div>
+      ) : null}
+    </div>
   );
 }

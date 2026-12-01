@@ -49,7 +49,7 @@
   --color-danger: #ff6b5f;
 
   /* Escala tipográfica */
-  --text-hero: clamp(2.6rem, 0.9rem + 5.4vw, 5.6rem);
+  --text-hero: clamp(2rem, 0.4rem + 6.2vw, 5.6rem);
   --text-hero--line-height: 0.92;
   --text-hero--letter-spacing: -0.01em;
   --text-display: clamp(2rem, 1.3rem + 2.6vw, 3.5rem);
