@@ -4,6 +4,8 @@ Site público com catálogo e agendamento online + painel do proprietário (agen
 
 Leia `CLAUDE.md` (regras e decisões aprovadas) e `SPEC.md` (especificação) antes de alterar o projeto.
 
+Guias: [publicar na Vercel](docs/PUBLICAR-NA-VERCEL.md) · [manual do dono](docs/MANUAL-DO-DONO.md) · [entrega ao cliente](docs/ENTREGA-AO-CLIENTE.md)
+
 ## Stack
 
 - TanStack Start (React 19 + Vite) · TypeScript estrito · Tailwind CSS v4 · TanStack Query · React Hook Form + Zod · Motion · Lucide

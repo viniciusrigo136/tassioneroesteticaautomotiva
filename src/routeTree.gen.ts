@@ -14,6 +14,7 @@ import { Route as SiteIndexRouteImport } from './routes/_site/index'
 import { Route as SiteAgendarRouteImport } from './routes/_site/agendar'
 import { Route as SiteContatoRouteImport } from './routes/_site/contato'
 import { Route as SiteGaleriaRouteImport } from './routes/_site/galeria'
+import { Route as SitePrivacidadeRouteImport } from './routes/_site/privacidade'
 import { Route as AcompanharTokenRouteImport } from './routes/acompanhar/$token'
 import { Route as AdminPanelRouteImport } from './routes/admin/_panel'
 import { Route as AdminLoginRouteImport } from './routes/admin/login'
@@ -55,6 +56,11 @@ const SiteContatoRoute = SiteContatoRouteImport.update({
 const SiteGaleriaRoute = SiteGaleriaRouteImport.update({
   id: '/galeria',
   path: '/galeria',
+  getParentRoute: () => SiteRoute,
+} as any)
+const SitePrivacidadeRoute = SitePrivacidadeRouteImport.update({
+  id: '/privacidade',
+  path: '/privacidade',
   getParentRoute: () => SiteRoute,
 } as any)
 const AcompanharTokenRoute = AcompanharTokenRouteImport.update({
@@ -156,6 +162,7 @@ export interface FileRoutesByFullPath {
   '/agendar': typeof SiteAgendarRoute
   '/contato': typeof SiteContatoRoute
   '/galeria': typeof SiteGaleriaRoute
+  '/privacidade': typeof SitePrivacidadeRoute
   '/acompanhar/$token': typeof AcompanharTokenRoute
   '/admin': typeof AdminPanelRouteWithChildren
   '/admin/login': typeof AdminLoginRoute
@@ -179,6 +186,7 @@ export interface FileRoutesByTo {
   '/agendar': typeof SiteAgendarRoute
   '/contato': typeof SiteContatoRoute
   '/galeria': typeof SiteGaleriaRoute
+  '/privacidade': typeof SitePrivacidadeRoute
   '/acompanhar/$token': typeof AcompanharTokenRoute
   '/admin/login': typeof AdminLoginRoute
   '/': typeof SiteIndexRoute
@@ -204,6 +212,7 @@ export interface FileRoutesById {
   '/_site/agendar': typeof SiteAgendarRoute
   '/_site/contato': typeof SiteContatoRoute
   '/_site/galeria': typeof SiteGaleriaRoute
+  '/_site/privacidade': typeof SitePrivacidadeRoute
   '/acompanhar/$token': typeof AcompanharTokenRoute
   '/admin/_panel': typeof AdminPanelRouteWithChildren
   '/admin/login': typeof AdminLoginRoute
@@ -231,6 +240,7 @@ export interface FileRouteTypes {
     | '/agendar'
     | '/contato'
     | '/galeria'
+    | '/privacidade'
     | '/acompanhar/$token'
     | '/admin'
     | '/admin/login'
@@ -254,6 +264,7 @@ export interface FileRouteTypes {
     | '/agendar'
     | '/contato'
     | '/galeria'
+    | '/privacidade'
     | '/acompanhar/$token'
     | '/admin/login'
     | '/'
@@ -278,6 +289,7 @@ export interface FileRouteTypes {
     | '/_site/agendar'
     | '/_site/contato'
     | '/_site/galeria'
+    | '/_site/privacidade'
     | '/acompanhar/$token'
     | '/admin/_panel'
     | '/admin/login'
@@ -341,6 +353,13 @@ declare module '@tanstack/react-router' {
       path: '/galeria'
       fullPath: '/galeria'
       preLoaderRoute: typeof SiteGaleriaRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/_site/privacidade': {
+      id: '/_site/privacidade'
+      path: '/privacidade'
+      fullPath: '/privacidade'
+      preLoaderRoute: typeof SitePrivacidadeRouteImport
       parentRoute: typeof SiteRoute
     }
     '/acompanhar/$token': {
@@ -476,6 +495,7 @@ interface SiteRouteChildren {
   SiteAgendarRoute: typeof SiteAgendarRoute
   SiteContatoRoute: typeof SiteContatoRoute
   SiteGaleriaRoute: typeof SiteGaleriaRoute
+  SitePrivacidadeRoute: typeof SitePrivacidadeRoute
   SiteIndexRoute: typeof SiteIndexRoute
   SiteAgendamentoConfirmacaoRoute: typeof SiteAgendamentoConfirmacaoRoute
   SiteServicosSlugRoute: typeof SiteServicosSlugRoute
@@ -486,6 +506,7 @@ const SiteRouteChildren: SiteRouteChildren = {
   SiteAgendarRoute: SiteAgendarRoute,
   SiteContatoRoute: SiteContatoRoute,
   SiteGaleriaRoute: SiteGaleriaRoute,
+  SitePrivacidadeRoute: SitePrivacidadeRoute,
   SiteIndexRoute: SiteIndexRoute,
   SiteAgendamentoConfirmacaoRoute: SiteAgendamentoConfirmacaoRoute,
   SiteServicosSlugRoute: SiteServicosSlugRoute,

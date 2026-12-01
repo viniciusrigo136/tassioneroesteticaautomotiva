@@ -129,6 +129,10 @@ Para cada etapa:
 - Aviso ao cliente: ao mudar o status (confirmar, iniciar, concluir, cancelar, recusar) e ao enviar fotos, o painel mostra o botão "Avisar cliente" com a mensagem pronta e o link. O envio continua manual (um toque no WhatsApp). Envio 100% automático exigiria a API oficial do WhatsApp Business (paga), fora do escopo.
 - O site é usado quase sempre no celular: toda tela nova precisa funcionar em 360 px sem rolagem lateral; janelas viram folha inferior; campos com 16 px.
 
+## Hospedagem (01/12/2026)
+- Site na Vercel (Nitro gera a saída para a Vercel; `npm run build`) e banco/Auth/Storage no Supabase do projeto. Substitui o plano inicial de Lovable Cloud; o código continua compatível com Supabase gerenciado.
+- Variáveis públicas: `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_SITE_URL`. Guia em `docs/PUBLICAR-NA-VERCEL.md`.
+
 ## Onde ficam as regras críticas
 - Agenda, preço, duração, antiabuso e permissões: `supabase/migrations/*.sql` (funções `get_available_slots`, `create_public_appointment`, `owner_*`). O frontend nunca recalcula essas regras.
 - Erros de negócio saem do banco como códigos (`slot_unavailable`, …) e são traduzidos em `src/domain/errors.ts`.

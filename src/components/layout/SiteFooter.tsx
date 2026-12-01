@@ -41,6 +41,7 @@ export function SiteFooter({ info }: { info: PublicBusinessInfo }) {
             <li><Link to="/agendar" className="hover:text-pearl">Agendar online</Link></li>
             <li><Link to="/galeria" className="hover:text-pearl">Galeria</Link></li>
             <li><Link to="/contato" className="hover:text-pearl">Contato e localização</Link></li>
+            <li><Link to="/privacidade" className="hover:text-pearl">Política de privacidade</Link></li>
           </ul>
         </div>
         <div>

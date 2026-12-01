@@ -11,7 +11,9 @@ export function photoUrl(path: string): string {
 
 /** Link que o dono envia ao cliente. Usa o endereço do próprio site aberto (local ou publicado). */
 export function trackingLink(token: string): string {
-  const origin = typeof window !== "undefined" ? window.location.origin : "";
+  // Prefere o endereço oficial (VITE_SITE_URL) para o link funcionar mesmo se o painel foi aberto por outro endereço.
+  const configured = ((import.meta.env.VITE_SITE_URL as string | undefined) ?? "").replace(/\/$/, "");
+  const origin = configured || (typeof window !== "undefined" ? window.location.origin : "");
   return `${origin}/acompanhar/${token}`;
 }
 

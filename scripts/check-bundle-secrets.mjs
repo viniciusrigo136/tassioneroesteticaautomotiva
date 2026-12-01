@@ -5,7 +5,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 
-const root = process.argv[2] ?? "dist/client";
+const root = process.argv[2] ?? ".output/public";
 const files = [];
 const walk = (d) => readdirSync(d).forEach((f) => { const p = join(d, f); statSync(p).isDirectory() ? walk(p) : /\.(js|html|css|json|map)$/.test(p) && files.push(p); });
 walk(root);

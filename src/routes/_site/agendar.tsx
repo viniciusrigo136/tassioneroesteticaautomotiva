@@ -450,7 +450,7 @@ function StepReview({ draft, categories, onBack, onSlotLost }: { draft: Draft; c
         ))}
       </dl>
       <Notice className="mt-5">
-        Ao enviar, o horário fica reservado e o pedido fica <strong className="text-pearl">aguardando confirmação da Tassionero</strong>. A confirmação e o valor final chegam pelo WhatsApp.
+        Ao enviar, o horário fica reservado e o pedido fica <strong className="text-pearl">aguardando confirmação da Tassionero</strong>. A confirmação e o valor final chegam pelo WhatsApp. Seus dados são usados só para este atendimento (veja a <Link to="/privacidade" className="underline underline-offset-2">política de privacidade</Link>).
       </Notice>
       {error ? (
         <div role="alert" className="mt-5 rounded-control bg-danger/10 px-4 py-3 text-sm text-steel-200 ring-1 ring-danger/30">
